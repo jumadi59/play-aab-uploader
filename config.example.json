@@ -1,0 +1,9 @@
+{
+  "package": "com.contoh.app",
+  "aab": "app/build/outputs/bundle/release/app-release.aab",
+  "service-account": "secrets/play-service-account.json",
+  "track": "internal",
+  "status": "completed",
+  "mapping": "app/build/outputs/mapping/release/mapping.txt",
+  "notes-dir": "release-notes"
+}
