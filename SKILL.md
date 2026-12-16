@@ -1,5 +1,3 @@
-# Play Publish Skill
-
 ---
 name: play-publish
 description: Publikasikan hasil build release .aab ke Google Play Store (internal/alpha/beta/production) lewat Play Developer API. Gunakan saat user minta upload/publish/rilis AAB ke Play Store atau Play Console.
