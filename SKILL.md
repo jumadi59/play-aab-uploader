@@ -1,33 +1,12 @@
 ---
 name: play-publish
-description: Publikasikan hasil build release .aab ke Google Play Store (internal/alpha/beta/production) lewat Play Developer API. Gunakan saat user minta upload/publish/rilis AAB ke Play Store atau Play Console.
-argument-hint: "[track] [path/ke/app.aab] [--dry-run]"
-disable-model-invocation: true
-allowed-tools: Bash, Read, Glob
+description: Validate or upload a signed Android App Bundle (.aab) for an existing app on Google Play using AutoUploadStore. Use when the user requests Google Play validation, internal testing, or a specifically authorized release. Not for building or signing apps, App Store, or Microsoft Store.
 ---
 
 # Play Publish
 
-Script: `C:\Users\jumad\.claude\skills\play-publish\publish.py` (dependensi: `requirements.txt` di folder yang sama).
-Argumen user: `$ARGUMENTS`
-
-## Langkah
-
-1. **Dependensi**: jalankan `python -c "import googleapiclient, google.auth"`. Jika gagal, `pip install -r C:\Users\jumad\.claude\skills\play-publish\requirements.txt`.
-2. **Kumpulkan parameter** (jangan menebak yang krusial; tanya user jika tidak ada):
-   - `--aab`: dari argumen, atau cari `**/build/outputs/bundle/release/*.aab` di proyek saat ini. Jika lebih dari satu/tidak ada, tanya.
-   - `--package`: cari `applicationId` di `app/build.gradle(.kts)`.
-   - `--service-account`: path JSON key; cek env `PLAY_SERVICE_ACCOUNT`, atau `play-publish.json`/`config.json` di proyek (lihat `config.example.json`). Jangan pernah membaca/mencetak isi file key.
-   - `--track` (default `internal`), `--mapping` (`app/build/outputs/mapping/release/mapping.txt` bila ada), release notes (`--notes` / `--notes-dir`).
-3. **Selalu dry-run dulu**: jalankan dengan `--dry-run`, laporkan hasil (versionCode, validasi).
-4. **Konfirmasi sebelum publish sungguhan**, terutama track `production`/`beta`/`alpha`: ini tindakan keluar yang tidak mudah dibatalkan. Sebutkan package, versionCode, track, dan status/rollout. Baru jalankan tanpa `--dry-run` setelah user setuju (kecuali user sudah eksplisit bilang langsung publish).
-5. Laporkan hasil apa adanya, termasuk pesan error dari Play API.
-
-## Catatan error umum
-
-- `versionCode has already been used`: naikkan versionCode lalu build ulang.
-- `Package not found` / 403/404: service account belum diundang di Play Console atau izin belum aktif; atau aplikasi belum punya rilis pertama manual.
-- `Only releases with status draft may be created on draft app`: pakai `--status draft`.
-- Commit ditolak soal review: coba `--changes-not-sent-for-review`.
-
-Detail setup (Google Cloud, service account, izin) ada di `README.md` folder skill.
+1. Find the AutoUploadStore checkout containing `publish.py`, `requirements.txt` and `README.md`. Use the repository root if this skill is loaded from `.agents/skills/play-publish/`. Otherwise ask for its path if it cannot be identified. Do not assume a machine-specific path.
+2. Verify the app's package name, exact signed AAB, target track and status; use internal testing as the proposed default, not as permission. If there is more than one plausible artifact or app, ask before proceeding. Only use a service-account path supplied by the user, a local config, or `PLAY_SERVICE_ACCOUNT`. Never read, print, transmit or commit credential contents.
+3. Follow the README to set up a local virtual environment and dependencies. Use `--help` for CLI flags. State the package, artifact and track before requesting approval for any Play API write. `--dry-run` still uploads the artifact and creates a temporary Play edit; it is not an offline check. Run it only when that upload is authorized, then report the validation and whether the edit was deleted.
+4. Before committing an edit, ensure the user has authorized that exact package, build, track, status and rollout. Never infer production from generic approval or from config; `--confirm-production` must be passed explicitly and only with specific production authorization. Don't silently change review settings or tracks to get past an error.
+5. Report what the API actually confirms. A successful edit commit is not proof of review approval or availability to users. If a commit's result is uncertain, verify in Play Console before retrying.
