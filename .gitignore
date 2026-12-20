@@ -3,3 +3,12 @@ secrets/
 __pycache__/
 *.pyc
 config.json
+
+.venv/
+.env
+.env.*
+*.aab
+*.apk
+*.jks
+*.keystore
+*service-account*.json

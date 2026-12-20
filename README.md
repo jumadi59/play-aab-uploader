@@ -1,51 +1,44 @@
-# AutoUploadStore
+# Play AAB Uploader
 
-CLI untuk mengunggah hasil build `.aab` ke Google Play Console.
+> **v0.1.0-beta.1:** Local tests used a mocked Google Play API. Live uploads have not yet been verified. Start with a test app and the internal track, not production.
 
-## Setup satu kali
+Previously named AutoUploadStore.
 
-1. **Google Cloud**: buat/pilih project → aktifkan **Google Play Android Developer API**.
-2. Buat **Service Account** → buat key **JSON** → simpan (jangan di-commit!), mis. `secrets/play-service-account.json`.
-3. **Play Console → Users and permissions → Invite new users**: masukkan email service account, beri akses ke app
-   dengan izin *Release to production / testing tracks* (minimal "Release apps to testing tracks").
-   (Perubahan izin bisa butuh beberapa menit–jam.)
-4. **Aplikasi harus sudah dibuat di Play Console** dan **upload AAB pertama kali wajib manual** (API tidak bisa untuk rilis pertama; lalu aktifkan Play App Signing).
-5. Install dependensi:
-   ```
-   pip install -r requirements.txt
-   ```
+A lightweight Python CLI to upload signed Android App Bundles to Google Play from your terminal or CI. It accepts an existing signed `.aab`; it does not build/sign apps or support other stores.
 
-## Pemakaian
+## Quick start
 
-```
-# Cek dulu tanpa publish (upload + validasi, lalu edit dibuang)
-python publish.py --config config.json --dry-run
+1. Create a Python virtual environment, activate it, then run `python -m pip install -r requirements.txt`.
+2. Enable the Google Play Android Developer API and grant your service account access **only to the target app and required track permissions**. Keep the credential JSON outside the repository. Set `PLAY_SERVICE_ACCOUNT` to its path, or use `--service-account`.
+3. Create the app and complete its first manual upload in Play Console. Use a signed AAB with a new version code for automated release updates.
 
-# Internal testing
-python publish.py --package com.contoh.app --aab app-release.aab \
-  --service-account secrets/play-service-account.json --track internal
+```sh
+# Inspect options without contacting Google Play.
+python publish.py --help
 
-# Production, staged rollout 10% + release notes + mapping
-python publish.py --config config.json --track production --user-fraction 0.1 \
-  --notes "Perbaikan bug dan peningkatan performa" --mapping mapping.txt
+# Upload into a temporary edit, validate, then discard it without committing.
+python publish.py --package com.example.app --aab app-release.aab --track internal --dry-run
+
+# Commit to internal testing only after validating the package and track.
+python publish.py --package com.example.app --aab app-release.aab --track internal
 ```
 
-Release notes multi-bahasa: buat folder `release-notes/` berisi `en-US.txt`, `id.txt`, dst (maks 500 karakter).
+`--dry-run` uses the Google Play API and uploads the file; it is not offline. An edit commit does not guarantee store approval or availability.
 
-Opsi penting: `--status draft` (app belum pernah rilis / hanya draft), `--release-name`,
-`--changes-not-sent-for-review`. CLI menolak jika argumen tidak valid, dan edit otomatis dibuang saat gagal.
+Use `config.example.json` as a template. Remove optional paths you do not use. Release notes support files named by locale (for example, `id.txt` and `en-US.txt`, max 500 characters each). `--mapping` accepts an optional R8/ProGuard mapping file. The CLI defaults to the internal track; a production commit requires `--confirm-production` on the command line. Use production only after testing track and rollout behavior with your app.
 
-Path service account juga bisa lewat env `PLAY_SERVICE_ACCOUNT`.
+## Codex skill
 
-## Aturan penting Play
+Open this repository in Codex to use the bundled `play-publish` skill under `.agents/skills/play-publish/`. For reuse in other projects, copy that skill folder to your Codex user skills directory and point Codex at this checkout when using it. The skill requires explicit authorization before uploading or committing an edit.
 
-- `versionCode` harus lebih tinggi dari yang pernah diunggah (naikkan di `build.gradle`).
-- AAB harus ditandatangani dengan upload key yang terdaftar.
-- Akun personal baru wajib closed testing dulu sebelum production.
+## Panduan singkat (Indonesia)
 
-## Contoh pipeline
+Play AAB Uploader mengunggah AAB bertanda tangan ke Google Play. Aplikasi perlu sudah dibuat dan sudah melakukan unggahan pertama secara manual. Aktifkan Google Play Android Developer API, lalu beri service account izin minimum untuk aplikasi dan track tujuan. Simpan JSON key di luar repo; atur `PLAY_SERVICE_ACCOUNT` ke lokasi file.
 
-```
-./gradlew bundleRelease
-python publish.py --config config.json
-```
+Gunakan contoh di atas: mulai dari `--help`, lanjut `--dry-run` untuk unggah dan validasi tanpa commit, lalu commit ke `internal` setelah memeriksa aplikasi dan track. Jangan commit ke produksi tanpa izin spesifik; opsi `--confirm-production` wajib ditulis langsung di command line.
+
+Skill Codex: buka repo ini dan gunakan `play-publish`, atau salin folder skill ke direktori skill pengguna Codex. CLI dan skill hanya mendukung Google Play.
+
+## Development
+
+Run `python -m unittest discover -s tests` after installing dependencies. Tests use a fake Play API and do not upload anything.

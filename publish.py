@@ -47,6 +47,8 @@ def parse_args():
     p.add_argument("--mapping", help="Path mapping.txt (R8/ProGuard) untuk deobfuscation")
     p.add_argument("--changes-not-sent-for-review", action="store_true",
                    help="Commit tanpa mengirim ke review (butuh jika Play menolak commit biasa)")
+    p.add_argument("--confirm-production", action="store_true",
+                   help="Wajib diberikan langsung di CLI untuk commit ke production")
     p.add_argument("--dry-run", action="store_true",
                    help="Upload & validasi saja, tidak commit (edit dibuang)")
     args = p.parse_args()
@@ -58,7 +60,7 @@ def parse_args():
             die(f"Gagal baca config: {e}")
         for key, val in cfg.items():
             attr = key.replace("-", "_")
-            if hasattr(args, attr) and getattr(args, attr) in (None, False):
+            if attr != "confirm_production" and hasattr(args, attr) and getattr(args, attr) in (None, False):
                 setattr(args, attr, val)
 
     args.track = args.track or "internal"
@@ -75,7 +77,13 @@ def parse_args():
         die(f"Folder notes tidak ditemukan: {args.notes_dir}")
     if not args.aab.lower().endswith(".aab"):
         die("File harus berekstensi .aab")
+    if args.track not in TRACKS or args.status not in STATUSES:
+        die("Track atau status tidak valid")
+    if args.track == "production" and not args.dry_run and not args.confirm_production:
+        die("Commit ke production memerlukan --confirm-production di command line")
     if args.user_fraction is not None:
+        if args.status in ("draft", "halted"):
+            die("--user-fraction tidak dapat digabungkan dengan status draft atau halted")
         if not 0 < args.user_fraction < 1:
             die("--user-fraction harus di antara 0 dan 1 (eksklusif)")
         args.status = "inProgress"
@@ -117,6 +125,7 @@ def main():
     edits = service.edits()
     pkg = args.package
     edit_id = None
+    commit_started = False
 
     try:
         edit_id = edits.insert(packageName=pkg, body={}).execute()["id"]
@@ -154,10 +163,12 @@ def main():
         edits.validate(packageName=pkg, editId=edit_id).execute()
 
         if args.dry_run:
-            log("DRY-RUN: validasi lolos, edit dibuang (tidak dipublikasikan).")
             edits.delete(packageName=pkg, editId=edit_id).execute()
+            edit_id = None
+            log("DRY-RUN: validasi lolos, edit dibuang (tidak dipublikasikan).")
             return
 
+        commit_started = True
         commit = edits.commit(packageName=pkg, editId=edit_id,
                               changesNotSentForReview=args.changes_not_sent_for_review).execute()
         log(f"SUKSES: edit {commit['id']} di-commit. versionCode {version_code} -> {args.track}.")
@@ -166,12 +177,16 @@ def main():
             detail = json.loads(e.content.decode())["error"]["message"]
         except Exception:
             detail = str(e)
-        if edit_id:
+        die(f"Google Play API ({e.resp.status}): {detail}")
+    finally:
+        if edit_id and not commit_started:
             try:
                 edits.delete(packageName=pkg, editId=edit_id).execute()
             except Exception:
-                pass
-        die(f"Google Play API ({e.resp.status}): {detail}")
+                print("Edit tidak berhasil dibuang; periksa Play Console.", file=sys.stderr)
+        elif edit_id and commit_started and sys.exc_info()[0] is not None:
+            print("Hasil commit belum terverifikasi. Periksa Play Console sebelum mengulang.",
+                  file=sys.stderr)
 
 
 if __name__ == "__main__":
