@@ -27,9 +27,23 @@ python publish.py --package com.example.app --aab app-release.aab --track intern
 
 Use `config.example.json` as a template. Remove optional paths you do not use. Release notes support files named by locale (for example, `id.txt` and `en-US.txt`, max 500 characters each). `--mapping` accepts an optional R8/ProGuard mapping file. The CLI defaults to the internal track; a production commit requires `--confirm-production` on the command line. Use production only after testing track and rollout behavior with your app.
 
-## Codex skill
+## Agent skill: play-publish
 
-Open this repository in Codex to use the bundled `play-publish` skill under `.agents/skills/play-publish/`. For reuse in other projects, copy that skill folder to your Codex user skills directory and point Codex at this checkout when using it. The skill requires explicit authorization before uploading or committing an edit.
+Open this checkout as your workspace. The same MIT-licensed skill is available under the project directory each agent expects:
+
+| Agent | Skill path |
+| --- | --- |
+| Codex / Gemini CLI | [`.agents/skills/play-publish/SKILL.md`](.agents/skills/play-publish/SKILL.md) |
+| Claude Code | [`.claude/skills/play-publish/SKILL.md`](.claude/skills/play-publish/SKILL.md) |
+| GitHub Copilot / VS Code | [`.github/skills/play-publish/SKILL.md`](.github/skills/play-publish/SKILL.md) |
+
+For another project, copy **only one** `play-publish` folder into that agent’s supported skills directory. Keep a local checkout of this uploader; the skill needs `publish.py`, Python dependencies and a shell. Hosted chat agents without access to those tools can read the instructions but cannot run the uploader.
+
+Try this first: **“Use play-publish to check my Play AAB Uploader setup. Do not upload anything or contact Google Play.”**
+
+The skill does not grant permission to run shell commands or call Google Play. `--dry-run` still uploads to a temporary Play edit and requires authorization. Start with an internal test app, not production.
+
+Discovery docs: [Claude Code](https://code.claude.com/docs/en/skills), [Gemini CLI](https://github.com/google-gemini/gemini-cli/blob/main/docs/cli/skills.md), [GitHub Copilot](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills).
 
 ## Panduan singkat (Indonesia)
 
@@ -37,7 +51,7 @@ Play AAB Uploader mengunggah AAB bertanda tangan ke Google Play. Aplikasi perlu 
 
 Gunakan contoh di atas: mulai dari `--help`, lanjut `--dry-run` untuk unggah dan validasi tanpa commit, lalu commit ke `internal` setelah memeriksa aplikasi dan track. Jangan commit ke produksi tanpa izin spesifik; opsi `--confirm-production` wajib ditulis langsung di command line.
 
-Skill Codex: buka repo ini dan gunakan `play-publish`, atau salin folder skill ke direktori skill pengguna Codex. CLI dan skill hanya mendukung Google Play.
+Skill agent: buka repo ini dan gunakan `play-publish` di Codex, Claude Code, Gemini CLI, atau GitHub Copilot. Jika dipakai dari proyek lain, salin satu folder skill sesuai tabel di atas dan arahkan agent ke checkout uploader yang sudah ada. CLI dan skill hanya mendukung Google Play.
 
 ## Development
 
