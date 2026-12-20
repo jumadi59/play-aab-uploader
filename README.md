@@ -1,4 +1,8 @@
-# AutoUploadStore
+# Play AAB Uploader
+
+> **v0.1.0-beta.1:** Local tests used a mocked Google Play API. Live uploads have not yet been verified. Start with a test app and the internal track, not production.
+
+Previously named AutoUploadStore.
 
 A lightweight Python CLI to upload signed Android App Bundles to Google Play from your terminal or CI. It accepts an existing signed `.aab`; it does not build/sign apps or support other stores.
 
@@ -29,7 +33,7 @@ Open this repository in Codex to use the bundled `play-publish` skill under `.ag
 
 ## Panduan singkat (Indonesia)
 
-AutoUploadStore mengunggah AAB bertanda tangan ke Google Play. Aplikasi perlu sudah dibuat dan sudah melakukan unggahan pertama secara manual. Aktifkan Google Play Android Developer API, lalu beri service account izin minimum untuk aplikasi dan track tujuan. Simpan JSON key di luar repo; atur `PLAY_SERVICE_ACCOUNT` ke lokasi file.
+Play AAB Uploader mengunggah AAB bertanda tangan ke Google Play. Aplikasi perlu sudah dibuat dan sudah melakukan unggahan pertama secara manual. Aktifkan Google Play Android Developer API, lalu beri service account izin minimum untuk aplikasi dan track tujuan. Simpan JSON key di luar repo; atur `PLAY_SERVICE_ACCOUNT` ke lokasi file.
 
 Gunakan contoh di atas: mulai dari `--help`, lanjut `--dry-run` untuk unggah dan validasi tanpa commit, lalu commit ke `internal` setelah memeriksa aplikasi dan track. Jangan commit ke produksi tanpa izin spesifik; opsi `--confirm-production` wajib ditulis langsung di command line.
 
